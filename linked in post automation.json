@@ -1,0 +1,205 @@
+{
+  "name": "My Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1ei57g2wVtEEiDFGKkOnw7vw4AWnztnuWnuJG1t37xH4",
+          "mode": "list",
+          "cachedResultName": "Linked in workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ei57g2wVtEEiDFGKkOnw7vw4AWnztnuWnuJG1t37xH4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ei57g2wVtEEiDFGKkOnw7vw4AWnztnuWnuJG1t37xH4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -16
+      ],
+      "id": "2df8b7f6-9937-4dd3-a98c-cc3b7e7103aa",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "0xf9n2UfIgUbnoJc",
+          "name": "Google Sheets Trigger account 3451"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=capture the 3 most important insights\nhighlight implimations for the target audience\nsay under 200 words: {{ $json.newslinks }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        112,
+        -16
+      ],
+      "id": "193ee24e-fbfd-4cd3-90c4-9055769cb28c",
+      "name": "summerize articles"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        176
+      ],
+      "id": "e899323a-6278-427b-a9b0-df95c742ec80",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9qAOamXK2a8XdnoF",
+          "name": "Google Gemini(PaLM) Api account 8609"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "assume the role of an industry expert and draft a linked in post discussing key points from a news article relevant to ai engineer salary. in 50 to 100 words",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "80fd5ffe-7dc4-47c2-bd93-2c92d88a229b",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        144
+      ],
+      "id": "510be2d0-4016-4d12-8208-88e4ff06aa1f",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9qAOamXK2a8XdnoF",
+          "name": "Google Gemini(PaLM) Api account 8609"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "mQ3jBixi7O",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        816,
+        -16
+      ],
+      "id": "95476709-f096-4198-a893-310c81cf6701",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "9x36Qd1cdJnzUygx",
+          "name": "LinkedIn account 2512"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "summerize articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "summerize articles",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "summerize articles": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "44d31a88-0b6b-4d7a-9336-e738eac1605f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "969257b09ad2942bbaff2e2288304f4969030574d109cdeca05bf11f630884df"
+  },
+  "id": "zXjegJjhy4BRTkh6",
+  "tags": []
+}
